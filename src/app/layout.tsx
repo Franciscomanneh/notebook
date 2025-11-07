@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Pocket Notes',
-  description: 'A simple, modern Note App.',
+  title: 'Student Note Book',
+  description: 'A simple, modern Note App for students.',
 };
 
 export default function RootLayout({

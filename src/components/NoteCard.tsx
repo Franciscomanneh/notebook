@@ -21,6 +21,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { formatDistanceToNow } from "date-fns";
+import { Badge } from "@/components/ui/badge";
 
 type NoteCardProps = {
   note: Note;
@@ -34,7 +35,7 @@ export default function NoteCard({ note, onEdit, onDelete }: NoteCardProps) {
   return (
     <Card 
       onClick={onEdit}
-      className="flex flex-col bg-card hover:shadow-lg transition-shadow duration-300 animate-in fade-in-50 ease-in-out cursor-pointer"
+      className="flex flex-col bg-card hover:shadow-lg transition-shadow duration-300 ease-in-out cursor-pointer"
     >
       <CardHeader>
         <CardTitle className="truncate font-headline">{note.title}</CardTitle>
@@ -42,7 +43,11 @@ export default function NoteCard({ note, onEdit, onDelete }: NoteCardProps) {
           {formatDistanceToNow(createdAt, { addSuffix: true })}
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex-grow">
+      <CardContent className="flex-grow space-y-2">
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="secondary">{note.subject}</Badge>
+          <Badge variant="outline">{note.course}</Badge>
+        </div>
         <p className="line-clamp-4 text-sm text-muted-foreground">
           {note.content}
         </p>

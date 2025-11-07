@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import type { Note } from "@/lib/types";
-import { useLocalStorage } from "@/hooks/use-local-storage";
 import Header from "@/components/Header";
 import NoteCard from "@/components/NoteCard";
 import NoteDialog from "@/components/NoteDialog";
@@ -11,11 +10,38 @@ import { Plus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
-  const [notes, setNotes] = useLocalStorage<Note[]>("notes", []);
+  // This state now holds the initialized status.
+  const [initialized, setInitialized] = useState(false);
+  const [notes, setNotes] = useState<Note[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [currentNote, setCurrentNote] = useState<Note | null>(null);
   const { toast } = useToast();
+
+  // Effect to load from localStorage only on the client
+  useEffect(() => {
+    try {
+      const item = window.localStorage.getItem("notes");
+      if (item) {
+        setNotes(JSON.parse(item));
+      }
+    } catch (error) {
+      console.log("Failed to load notes from localStorage", error);
+    }
+    setInitialized(true);
+  }, []);
+
+  // Effect to save to localStorage whenever notes change
+  useEffect(() => {
+    // We only save to localStorage if the app has been initialized.
+    if (initialized) {
+      try {
+        window.localStorage.setItem("notes", JSON.stringify(notes));
+      } catch (error) {
+        console.log("Failed to save notes to localStorage", error);
+      }
+    }
+  }, [notes, initialized]);
 
   const handleAddNote = () => {
     setCurrentNote(null);
@@ -35,7 +61,7 @@ export default function Home() {
     });
   };
 
-  const handleSaveNote = (noteData: { title: string; content: string }) => {
+  const handleSaveNote = (noteData: { title: string; content: string; subject: string; course: string; }) => {
     if (currentNote) {
       // Editing existing note
       setNotes(
@@ -70,11 +96,17 @@ export default function Home() {
         .filter(
           (note) =>
             note.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            note.content.toLowerCase().includes(searchTerm.toLowerCase())
+            note.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            note.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            note.course.toLowerCase().includes(searchTerm.toLowerCase())
         )
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
     [notes, searchTerm]
   );
+    
+  if (!initialized) {
+    return null; // or a loading spinner
+  }
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -105,7 +137,7 @@ export default function Home() {
       <Button
         onClick={handleAddNote}
         size="icon"
-        className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-lg bg-[#90EE90] text-neutral-800 hover:bg-[#7cdb7c] focus-visible:ring-green-500"
+        className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-lg bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary"
         aria-label="Add new note"
       >
         <Plus className="h-8 w-8" />

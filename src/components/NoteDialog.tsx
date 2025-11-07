@@ -28,6 +28,8 @@ import { Button } from "@/components/ui/button";
 
 const noteSchema = z.object({
   title: z.string().min(1, "Title is required").max(100, "Title cannot be more than 100 characters"),
+  subject: z.string().min(1, "Subject is required").max(50, "Subject cannot be more than 50 characters"),
+  course: z.string().min(1, "Course is required").max(50, "Course cannot be more than 50 characters"),
   content: z.string().min(1, "Content is required"),
 });
 
@@ -50,6 +52,8 @@ export default function NoteDialog({
     resolver: zodResolver(noteSchema),
     defaultValues: {
       title: "",
+      subject: "",
+      course: "",
       content: "",
     },
   });
@@ -57,9 +61,9 @@ export default function NoteDialog({
   useEffect(() => {
     if (isOpen) {
       if (note) {
-        form.reset({ title: note.title, content: note.content });
+        form.reset({ title: note.title, subject: note.subject, course: note.course, content: note.content });
       } else {
-        form.reset({ title: "", content: "" });
+        form.reset({ title: "", subject: "", course: "", content: "" });
       }
     }
   }, [isOpen, note, form]);
@@ -86,12 +90,40 @@ export default function NoteDialog({
                 <FormItem>
                   <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="My awesome note" {...field} />
+                    <Input placeholder="e.g., Chapter 5 Reading Notes" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="subject"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Subject</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., History" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="course"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Course</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., HIST 101" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="content"
@@ -100,7 +132,7 @@ export default function NoteDialog({
                   <FormLabel>Content</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Jot down your ideas here..."
+                      placeholder="Jot down your ideas, lecture notes, or homework..."
                       className="resize-none"
                       rows={8}
                       {...field}
