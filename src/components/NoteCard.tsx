@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,7 +32,10 @@ export default function NoteCard({ note, onEdit, onDelete }: NoteCardProps) {
   const createdAt = new Date(note.createdAt);
 
   return (
-    <Card className="flex flex-col bg-card hover:shadow-lg transition-shadow duration-300 animate-in fade-in-50 ease-in-out">
+    <Card 
+      onClick={onEdit}
+      className="flex flex-col bg-card hover:shadow-lg transition-shadow duration-300 animate-in fade-in-50 ease-in-out cursor-pointer"
+    >
       <CardHeader>
         <CardTitle className="truncate font-headline">{note.title}</CardTitle>
         <CardDescription>
@@ -45,12 +48,15 @@ export default function NoteCard({ note, onEdit, onDelete }: NoteCardProps) {
         </p>
       </CardContent>
       <CardFooter className="flex justify-end gap-2 pt-4">
-        <Button variant="ghost" size="icon" onClick={onEdit} aria-label="Edit note">
-          <Pencil className="h-5 w-5" />
-        </Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" aria-label="Delete note">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-destructive hover:text-destructive z-10"
+              aria-label="Delete note"
+              onClick={(e) => e.stopPropagation()}
+            >
               <Trash2 className="h-5 w-5" />
             </Button>
           </AlertDialogTrigger>
