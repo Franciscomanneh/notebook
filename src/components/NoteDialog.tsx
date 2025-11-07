@@ -50,12 +50,14 @@ export default function NoteDialog({
 }: NoteDialogProps) {
   const form = useForm<NoteFormValues>({
     resolver: zodResolver(noteSchema),
-    defaultValues: {
-      title: "",
-      subject: "",
-      course: "",
-      content: "",
-    },
+    defaultValues: note
+      ? { title: note.title, subject: note.subject, course: note.course, content: note.content }
+      : {
+          title: "",
+          subject: "",
+          course: "",
+          content: "",
+        },
   });
 
   useEffect(() => {
